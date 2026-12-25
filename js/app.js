@@ -115,17 +115,50 @@ async function anadirCuadro() {
 
 // ---------- pantalla 3 (editor) ----------
 
+let snapshotEdicion = null; // copia al abrir, para Cancelar
+
 function abrirEditor(cuadroId) {
   const c = estado.coleccionActiva;
   const cuadro = c?.cuadros.find(x => x.id === cuadroId);
   if (!cuadro) return;
   estado.cuadroActivo = cuadro;
+  snapshotEdicion = JSON.parse(JSON.stringify(cuadro));
+  sincronizarInputsEditor(cuadro);
   mostrarPantalla('pantalla3');
-  // editor completo: t_ed637fcf; por ahora previa básica + cambiar foto
-  pintarPreviaEditor();
+  renderPreviaEditor();
 }
 
-async function pintarPreviaEditor() {
+function sincronizarInputsEditor(cuadro) {
+  const f = cuadro.foto, m = cuadro.marco, p = cuadro.passepartout;
+  document.getElementById('sBrillo').value = Math.round(f.brillo * 100);
+  document.getElementById('sContraste').value = Math.round(f.contraste * 100);
+  document.getElementById('sSaturacion').value = Math.round(f.saturacion * 100);
+  document.getElementById('sRotacion').value = Math.round(f.rotacion * 100);
+  document.getElementById('nMarcoW').value = m.w;
+  document.getElementById('nMarcoH').value = m.h;
+  document.getElementById('nGrosor').value = m.grosor;
+  document.getElementById('nProfundidad').value = m.profundidad;
+  document.getElementById('cMarco').value = m.color;
+  document.getElementById('chkPase').checked = p.activado;
+  const [t, r, b, l] = p.valores;
+  document.getElementById('nPaseT').value = t;
+  document.getElementById('nPaseR').value = r;
+  document.getElementById('nPaseB').value = b;
+  document.getElementById('nPaseL').value = l;
+  document.getElementById('cPase').value = p.color;
+}
+
+async function guardarEdicion() {
+  await guardarColeccion(estado.coleccionActiva);
+}
+
+async function aplicarEdicion() {
+  // autoguardado: cualquier cambio se persiste ya (decisión 11.7.3)
+  await guardarEdicion();
+  renderPreviaEditor();
+}
+
+async function renderPreviaEditor() {
   const { dibujarCuadro } = await import('./render/dibujo.js');
   const { cargarImagen } = await import('./ui/pared.js');
   const cont = document.getElementById('previaEditor');
@@ -144,6 +177,86 @@ async function pintarPreviaEditor() {
   const ctx = canvas.getContext('2d');
   dibujarCuadro(ctx, cuadro, img, 20, 20, escala);
   cont.appendChild(canvas);
+}
+
+function conectarEditor() {
+  const cuadro = () => estado.cuadroActivo;
+  // sliders de foto
+  const sliders = [
+    ['sBrillo', v => v / 100, (f, val) => { f.brillo = val; }],
+    ['sContraste', v => v / 100, (f, val) => { f.contraste = val; }],
+    ['sSaturacion', v => v / 100, (f, val) => { f.saturacion = val; }],
+    ['sRotacion', v => v / 100, (f, val) => { f.rotacion = val; }],
+  ];
+  for (const [id, parse, set] of sliders) {
+    document.getElementById(id).addEventListener('input', (e) => {
+      if (!cuadro()) return;
+      set(cuadro().foto, parse(Number(e.target.value)));
+      aplicarEdicion();
+    });
+  }
+  // flip y zoom
+  document.getElementById('btnFlipH').addEventListener('click', () => {
+    if (!cuadro()) return;
+    cuadro().foto.flipH = !cuadro().foto.flipH;
+    aplicarEdicion();
+  });
+  document.getElementById('btnZoom').addEventListener('click', () => {
+    if (!cuadro()) return;
+    const z = cuadro().foto.zoom;
+    cuadro().foto.zoom = z >= 3 ? 1 : Math.round((z + 0.5) * 100) / 100;
+    aplicarEdicion();
+  });
+  // pestaña marco
+  const num = (id, set) => document.getElementById(id).addEventListener('change', (e) => {
+    if (!cuadro()) return;
+    set(Number(e.target.value));
+    aplicarEdicion();
+  });
+  num('nMarcoW', v => cuadro().marco.w = Math.max(5, v));
+  num('nMarcoH', v => cuadro().marco.h = Math.max(5, v));
+  num('nGrosor', v => cuadro().marco.grosor = Math.max(0.5, v));
+  num('nProfundidad', v => cuadro().marco.profundidad = Math.max(0.5, v));
+  document.getElementById('cMarco').addEventListener('input', (e) => {
+    if (!cuadro()) return;
+    cuadro().marco.color = e.target.value;
+    aplicarEdicion();
+  });
+  // pestaña passepartout
+  document.getElementById('chkPase').addEventListener('change', (e) => {
+    if (!cuadro()) return;
+    cuadro().passepartout.activado = e.target.checked;
+    aplicarEdicion();
+  });
+  num('nPaseT', v => cuadro().passepartout.valores[0] = Math.max(0, v));
+  num('nPaseR', v => cuadro().passepartout.valores[1] = Math.max(0, v));
+  num('nPaseB', v => cuadro().passepartout.valores[2] = Math.max(0, v));
+  num('nPaseL', v => cuadro().passepartout.valores[3] = Math.max(0, v));
+  document.getElementById('cPase').addEventListener('input', (e) => {
+    if (!cuadro()) return;
+    cuadro().passepartout.color = e.target.value;
+    aplicarEdicion();
+  });
+  // guardar / cancelar
+  document.getElementById('btnGuardar3').addEventListener('click', async () => {
+    await guardarEdicion();
+    snapshotEdicion = null;
+    estado.cuadroActivo = null;
+    mostrarPantalla('pantalla2');
+    renderPared();
+  });
+  document.getElementById('btnCancelar3').addEventListener('click', () => {
+    if (snapshotEdicion && estado.coleccionActiva) {
+      // restaurar el estado al abrir y persistir el revertido
+      const i = estado.coleccionActiva.cuadros.findIndex(x => x.id === snapshotEdicion.id);
+      if (i >= 0) estado.coleccionActiva.cuadros[i] = snapshotEdicion;
+      guardarEdicion();
+    }
+    snapshotEdicion = null;
+    estado.cuadroActivo = null;
+    mostrarPantalla('pantalla2');
+    renderPared();
+  });
 }
 
 // ---------- acciones ----------
@@ -180,7 +293,7 @@ async function subirFoto(file) {
   cuadro.foto.fotoId = fotoId;
   invalidarCache(fotoId);
   await guardarColeccion(estado.coleccionActiva);
-  await pintarPreviaEditor();
+  await renderPreviaEditor();
 }
 
 // ---------- eventos ----------
@@ -233,6 +346,7 @@ function conectarEventos() {
   window.addEventListener('resize', () => {
     if (!document.getElementById('pantalla2').classList.contains('oculta')) renderPared();
   });
+  conectarEditor();
 }
 
 iniciar();
