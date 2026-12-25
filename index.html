@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b8def">
+<title>WallFrame Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="app">
+  <!-- Pantalla 1: Inicio / Colecciones -->
+  <section id="pantalla1" class="pantalla">
+    <header class="appbar">
+      <b data-i18n="app.nombre">WallFrame Planner</b>
+      <span class="acciones">
+        <button id="btnNueva" data-i18n="pantalla1.nueva">+ Nueva colección</button>
+        <button id="btnImportar" data-i18n="pantalla1.importar">Importar</button>
+        <button id="btnExportar" data-i18n="pantalla1.exportar">Exportar</button>
+        <button id="btnIdioma">ES/EN</button>
+      </span>
+    </header>
+    <div id="listaColecciones" class="lista"></div>
+  </section>
+
+  <!-- Pantalla 2: Vista ampliada -->
+  <section id="pantalla2" class="pantalla oculta">
+    <header class="appbar">
+      <button id="btnVolver1">‹</button>
+      <b id="tituloColeccion"></b>
+      <span class="acciones">
+        <button id="btnColeccionAnt">‹</button>
+        <button id="btnColeccionSig">›</button>
+        <button id="btnPresentacion" data-i18n="pantalla2.presentacion">Presentación</button>
+      </span>
+    </header>
+    <div id="pared" class="pared"></div>
+    <footer id="barra2" class="barra2">
+      <button id="btnCotas" class="on" data-i18n="pantalla2.cotas">Cotas</button>
+      <button id="btnAnadir" data-i18n="pantalla2.anadir">+ Añadir cuadro</button>
+      <button id="btnSeparacion" data-i18n="pantalla2.separacion">Separación</button>
+      <span class="sep"></span>
+      <button id="btnAjustes2" data-i18n="pantalla2.ajustes">⚙</button>
+    </footer>
+  </section>
+
+  <!-- Pantalla 3: Editor de cuadro -->
+  <section id="pantalla3" class="pantalla oculta">
+    <header class="appbar">
+      <button id="btnVolver2">‹</button>
+      <b id="tituloEditor">Editor de cuadro</b>
+      <span class="acciones">
+        <button id="btnGuardar3" data-i18n="pantalla3.guardar">Guardar</button>
+        <button id="btnCancelar3" data-i18n="pantalla3.cancelar">Cancelar</button>
+      </span>
+    </header>
+    <div id="editorCuerpo" class="editor-cuerpo">
+      <div id="previaEditor" class="previa"></div>
+      <div id="panelEditor" class="panel-editor">
+        <div class="tabs">
+          <div class="tab on" data-tab="foto" data-i18n="pantalla3.foto">Foto</div>
+          <div class="tab" data-tab="marco" data-i18n="pantalla3.marco">Marco</div>
+          <div class="tab" data-tab="pase" data-i18n="pantalla3.pase">Passepartout</div>
+        </div>
+        <div id="tabFoto" class="tab-cuerpo">
+          <div class="slider"><label data-i18n="pantalla3.brillo">Brillo</label><input type="range" id="sBrillo" min="50" max="150" value="100"></div>
+          <div class="slider"><label data-i18n="pantalla3.contraste">Contraste</label><input type="range" id="sContraste" min="50" max="150" value="100"></div>
+          <div class="slider"><label data-i18n="pantalla3.saturacion">Saturación</label><input type="range" id="sSaturacion" min="0" max="200" value="100"></div>
+          <div class="slider"><label data-i18n="pantalla3.rotacion">Rotación</label><input type="range" id="sRotacion" min="-500" max="500" value="0"></div>
+          <div class="fila2">
+            <button id="btnFlipH" data-i18n="pantalla3.flip">⇋</button>
+            <button id="btnZoom" data-i18n="pantalla3.zoom">⟳</button>
+          </div>
+          <div class="fila2"><button id="btnCambiarFoto" class="pri" data-i18n="pantalla3.cambiarFoto">Cambiar foto de base</button></div>
+        </div>
+        <div id="tabMarco" class="tab-cuerpo oculta">
+          <div class="slider"><label>Ancho (cm)</label><input type="number" id="nMarcoW" min="10" max="200" value="40"></div>
+          <div class="slider"><label>Alto (cm)</label><input type="number" id="nMarcoH" min="10" max="200" value="50"></div>
+          <div class="slider"><label>Grosor (cm)</label><input type="number" id="nGrosor" min="0.5" max="10" step="0.5" value="3"></div>
+          <div class="slider"><label>Profundidad (cm)</label><input type="number" id="nProfundidad" min="0.5" max="10" step="0.5" value="2.5"></div>
+          <div class="slider"><label>Color</label><input type="color" id="cMarco" value="#c79b66"></div>
+        </div>
+        <div id="tabPase" class="tab-cuerpo oculta">
+          <label class="fila2"><input type="checkbox" id="chkPase"> <span data-i18n="pantalla3.pase">Passepartout</span></label>
+          <div class="slider"><label>Superior (cm)</label><input type="number" id="nPaseT" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label>Inferior (cm)</label><input type="number" id="nPaseB" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label>Izquierdo (cm)</label><input type="number" id="nPaseL" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label>Derecho (cm)</label><input type="number" id="nPaseR" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label>Color</label><input type="color" id="cPase" value="#f6f3ea"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<input type="file" id="fileFoto" accept="image/*" class="oculto">
+<input type="file" id="fileImportar" accept=".json" class="oculto">
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
