@@ -1,5 +1,5 @@
 // WallFrame Planner — punto de entrada
-import { listarColecciones, listarMarcos, guardarColeccion, guardarFoto } from './core/db.js';
+import { listarColecciones, listarMarcos, guardarColeccion, guardarFoto, guardarMarco } from './core/db.js';
 import { nuevaColeccion, nuevoCuadro } from './core/modelo.js';
 import { setIdioma, t, idioma } from './i18n/i18n.js';
 import { aplicarIdiomaUI } from './ui/i18n-ui.js';
@@ -116,6 +116,36 @@ async function anadirCuadro() {
 // ---------- pantalla 3 (editor) ----------
 
 let snapshotEdicion = null; // copia al abrir, para Cancelar
+let portapapelesMarco = null; // config de marco copiada (copiar/pegar)
+
+function pintarMarcosRecientes() {
+  const cont = document.getElementById('listaMarcosRecientes');
+  if (!cont) return;
+  cont.innerHTML = '';
+  const recientes = [...estado.marcos].sort((a, b) => (b.usado || 0) - (a.usado || 0)).slice(0, 8);
+  for (const m of recientes) {
+    const chip = document.createElement('div');
+    chip.className = 'chipmarco' + (estado.cuadroActivo?.marco.id === m.id ? ' on' : '');
+    chip.innerHTML = `<span class="swatch" style="background:${m.color}"></span>${m.w}×${m.h}`;
+    chip.title = `${m.w}×${m.h} cm · grosor ${m.grosor}`;
+    chip.addEventListener('click', async () => {
+      if (!estado.cuadroActivo) return;
+      estado.cuadroActivo.marco = {
+        id: m.id, w: m.w, h: m.h, grosor: m.grosor,
+        profundidad: m.profundidad, color: m.color,
+      };
+      m.usado = Date.now();
+      await guardarMarco(m);
+      sincronizarInputsEditor(estado.cuadroActivo);
+      pintarMarcosRecientes();
+      await aplicarEdicion();
+    });
+    cont.appendChild(chip);
+  }
+  if (!recientes.length) {
+    cont.innerHTML = '<span style="font-size:11px;color:#999">Sin marcos guardados aún</span>';
+  }
+}
 
 function abrirEditor(cuadroId) {
   const c = estado.coleccionActiva;
@@ -124,6 +154,7 @@ function abrirEditor(cuadroId) {
   estado.cuadroActivo = cuadro;
   snapshotEdicion = JSON.parse(JSON.stringify(cuadro));
   sincronizarInputsEditor(cuadro);
+  pintarMarcosRecientes();
   mostrarPantalla('pantalla3');
   renderPreviaEditor();
 }
@@ -221,6 +252,36 @@ function conectarEditor() {
     if (!cuadro()) return;
     cuadro().marco.color = e.target.value;
     aplicarEdicion();
+  });
+  // marcos recientes + copiar/pegar config
+  document.getElementById('btnGuardarMarco').addEventListener('click', async () => {
+    if (!cuadro()) return;
+    const m = cuadro().marco;
+    const preset = {
+      id: crypto.randomUUID(),
+      w: m.w, h: m.h, grosor: m.grosor, profundidad: m.profundidad, color: m.color,
+      usado: Date.now(),
+    };
+    await guardarMarco(preset);
+    estado.marcos.push(preset);
+    cuadro().marco.id = preset.id;
+    pintarMarcosRecientes();
+    await aplicarEdicion();
+  });
+  document.getElementById('btnCopiarConfig').addEventListener('click', () => {
+    if (!cuadro()) return;
+    portapapelesMarco = JSON.parse(JSON.stringify({
+      marco: cuadro().marco,
+      passepartout: cuadro().passepartout,
+    }));
+  });
+  document.getElementById('btnPegar').addEventListener('click', async () => {
+    if (!cuadro() || !portapapelesMarco) return;
+    cuadro().marco = JSON.parse(JSON.stringify(portapapelesMarco.marco));
+    cuadro().passepartout = JSON.parse(JSON.stringify(portapapelesMarco.passepartout));
+    sincronizarInputsEditor(cuadro());
+    pintarMarcosRecientes();
+    await aplicarEdicion();
   });
   // pestaña passepartout
   document.getElementById('chkPase').addEventListener('change', (e) => {
