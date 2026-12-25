@@ -6,101 +6,100 @@
 <meta name="theme-color" content="#5b8def">
 <title>WallFrame Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <div id="app">
-  <!-- Pantalla 1: Inicio / Colecciones -->
-  <section id="pantalla1" class="pantalla">
+    <section id="screenHome" class="screen">
     <header class="appbar">
-      <b data-i18n="app.nombre">WallFrame Planner</b>
-      <span class="acciones">
-        <button id="btnNueva" data-i18n="pantalla1.nueva">+ Nueva colección</button>
-        <button id="btnImportar" data-i18n="pantalla1.importar">Importar</button>
-        <button id="btnExportar" data-i18n="pantalla1.exportar">Exportar</button>
-        <button id="btnIdioma">ES/EN</button>
+      <b data-i18n="app.name">WallFrame Planner</b>
+      <span class="actions">
+        <button id="btnNewCollection" data-i18n="home.new">+ New collection</button>
+        <button id="btnImport" data-i18n="home.import">Import</button>
+        <button id="btnExport" data-i18n="home.export">Export</button>
+        <button id="btnLocale">ES/EN</button>
       </span>
     </header>
-    <div id="listaColecciones" class="lista"></div>
+    <div id="collectionList" class="list"></div>
   </section>
 
-  <!-- Pantalla 2: Vista ampliada -->
-  <section id="pantalla2" class="pantalla oculta">
+    <section id="screenWall" class="screen hidden">
     <header class="appbar">
-      <button id="btnVolver1">‹</button>
-      <b id="tituloColeccion"></b>
-      <span class="acciones">
-        <button id="btnColeccionAnt">‹</button>
-        <button id="btnColeccionSig">›</button>
-        <button id="btnPresentacion" data-i18n="pantalla2.presentacion">Presentación</button>
+      <button id="btnBackHome">‹</button>
+      <b id="collectionTitle"></b>
+      <span class="actions">
+        <button id="btnPrevCollection">‹</button>
+        <button id="btnNextCollection">›</button>
+        <button id="btnPresentation" data-i18n="wall.presentation">Presentation</button>
       </span>
     </header>
-    <div id="pared" class="pared"></div>
-    <footer id="barra2" class="barra2">
-      <button id="btnCotas" class="on" data-i18n="pantalla2.cotas">Cotas</button>
-      <button id="btnAnadir" data-i18n="pantalla2.anadir">+ Añadir cuadro</button>
-      <button id="btnSeparacion" data-i18n="pantalla2.separacion">Separación</button>
+    <div id="wall" class="wall"></div>
+    <footer id="wallToolbar" class="toolbar">
+      <button id="btnDimensions" class="on" data-i18n="wall.dimensions">Dimensions</button>
+      <button id="btnAddArtwork" data-i18n="wall.add">+ Add artwork</button>
+      <button id="btnSpacing" data-i18n="wall.spacing">Spacing</button>
       <span class="sep"></span>
-      <button id="btnAjustes2" data-i18n="pantalla2.ajustes">⚙</button>
+      <button id="btnExportJpeg" data-i18n="export.jpeg">JPEG per artwork</button>
+      <button id="btnExportPdf" data-i18n="export.pdf">PDF</button>
+      <button id="btnSettings" data-i18n="wall.settings">⚙</button>
     </footer>
   </section>
 
-  <!-- Pantalla 3: Editor de cuadro -->
-  <section id="pantalla3" class="pantalla oculta">
+    <section id="screenEditor" class="screen hidden">
     <header class="appbar">
-      <button id="btnVolver2">‹</button>
-      <b id="tituloEditor">Editor de cuadro</b>
-      <span class="acciones">
-        <button id="btnGuardar3" data-i18n="pantalla3.guardar">Guardar</button>
-        <button id="btnCancelar3" data-i18n="pantalla3.cancelar">Cancelar</button>
+      <button id="btnBackWall">‹</button>
+      <b id="editorTitle" data-i18n="editor.title">Artwork editor</b>
+      <span class="actions">
+        <button id="btnSave" data-i18n="editor.save">Save</button>
+        <button id="btnCancel" data-i18n="editor.cancel">Cancel</button>
       </span>
     </header>
-    <div id="editorCuerpo" class="editor-cuerpo">
-      <div id="previaEditor" class="previa"></div>
-      <div id="panelEditor" class="panel-editor">
+    <div id="editorBody" class="editor-body">
+      <div id="editorPreview" class="preview"></div>
+      <div id="editorPanel" class="editor-panel">
         <div class="tabs">
-          <div class="tab on" data-tab="foto" data-i18n="pantalla3.foto">Foto</div>
-          <div class="tab" data-tab="marco" data-i18n="pantalla3.marco">Marco</div>
-          <div class="tab" data-tab="pase" data-i18n="pantalla3.pase">Passepartout</div>
+          <div class="tab on" data-tab="photo" data-i18n="editor.photo">Photo</div>
+          <div class="tab" data-tab="frame" data-i18n="editor.frame">Frame</div>
+          <div class="tab" data-tab="mat" data-i18n="editor.mat">Mat</div>
         </div>
-        <div id="tabFoto" class="tab-cuerpo">
-          <div class="slider"><label data-i18n="pantalla3.brillo">Brillo</label><input type="range" id="sBrillo" min="50" max="150" value="100"></div>
-          <div class="slider"><label data-i18n="pantalla3.contraste">Contraste</label><input type="range" id="sContraste" min="50" max="150" value="100"></div>
-          <div class="slider"><label data-i18n="pantalla3.saturacion">Saturación</label><input type="range" id="sSaturacion" min="0" max="200" value="100"></div>
-          <div class="slider"><label data-i18n="pantalla3.rotacion">Rotación</label><input type="range" id="sRotacion" min="-500" max="500" value="0"></div>
-          <div class="fila2">
-            <button id="btnFlipH" data-i18n="pantalla3.flip">⇋</button>
-            <button id="btnZoom" data-i18n="pantalla3.zoom">⟳</button>
+        <div id="tabPhoto" class="tab-body">
+          <div class="slider"><label data-i18n="editor.brightness">Brightness</label><input type="range" id="sBrightness" min="50" max="150" value="100"></div>
+          <div class="slider"><label data-i18n="editor.contrast">Contrast</label><input type="range" id="sContrast" min="50" max="150" value="100"></div>
+          <div class="slider"><label data-i18n="editor.saturation">Saturation</label><input type="range" id="sSaturation" min="0" max="200" value="100"></div>
+          <div class="slider"><label data-i18n="editor.rotation">Rotation</label><input type="range" id="sRotation" min="-500" max="500" value="0"></div>
+          <div class="row">
+            <button id="btnFlipH" data-i18n="editor.flip">⇋</button>
+            <button id="btnZoom" data-i18n="editor.zoom">⟳</button>
           </div>
-          <div class="fila2"><button id="btnCambiarFoto" class="pri" data-i18n="pantalla3.cambiarFoto">Cambiar foto de base</button></div>
+          <div class="row"><button id="btnChangePhoto" class="pri" data-i18n="editor.changePhoto">Change base photo</button></div>
         </div>
-        <div id="tabMarco" class="tab-cuerpo oculta">
-          <div class="slider"><label>Ancho (cm)</label><input type="number" id="nMarcoW" min="10" max="200" value="40"></div>
-          <div class="slider"><label>Alto (cm)</label><input type="number" id="nMarcoH" min="10" max="200" value="50"></div>
-          <div class="slider"><label>Grosor (cm)</label><input type="number" id="nGrosor" min="0.5" max="10" step="0.5" value="3"></div>
-          <div class="slider"><label>Profundidad (cm)</label><input type="number" id="nProfundidad" min="0.5" max="10" step="0.5" value="2.5"></div>
-          <div class="slider"><label>Color</label><input type="color" id="cMarco" value="#c79b66"></div>
-          <div class="slider"><label data-i18n="pantalla3.marcosRecientes">Marcos recientes</label><div id="listaMarcosRecientes" class="chips"></div></div>
-          <div class="fila2">
-            <button id="btnGuardarMarco" data-i18n="pantalla3.guardarMarco">Guardar marco</button>
-            <button id="btnCopiarConfig" data-i18n="pantalla3.copiarConfig">Copiar config</button>
-            <button id="btnPegar" data-i18n="pantalla3.pegar">Pegar</button>
+        <div id="tabFrame" class="tab-body hidden">
+          <div class="slider"><label data-i18n="editor.width">Width (cm)</label><input type="number" id="nFrameW" min="10" max="200" value="40"></div>
+          <div class="slider"><label data-i18n="editor.height">Height (cm)</label><input type="number" id="nFrameH" min="10" max="200" value="50"></div>
+          <div class="slider"><label data-i18n="editor.thickness">Thickness (cm)</label><input type="number" id="nThickness" min="0.5" max="10" step="0.5" value="3"></div>
+          <div class="slider"><label data-i18n="editor.depth">Depth (cm)</label><input type="number" id="nDepth" min="0.5" max="10" step="0.5" value="2.5"></div>
+          <div class="slider"><label data-i18n="editor.color">Color</label><input type="color" id="cFrame" value="#c79b66"></div>
+          <div class="slider"><label data-i18n="editor.recentFrames">Recent frames</label><div id="recentFrames" class="chips"></div></div>
+          <div class="row">
+            <button id="btnSaveFrame" data-i18n="editor.saveFrame">Save frame</button>
+            <button id="btnCopyConfig" data-i18n="editor.copyConfig">Copy config</button>
+            <button id="btnPaste" data-i18n="editor.paste">Paste</button>
           </div>
         </div>
-        <div id="tabPase" class="tab-cuerpo oculta">
-          <label class="fila2"><input type="checkbox" id="chkPase"> <span data-i18n="pantalla3.pase">Passepartout</span></label>
-          <div class="slider"><label>Superior (cm)</label><input type="number" id="nPaseT" min="0" max="20" step="0.5" value="5"></div>
-          <div class="slider"><label>Inferior (cm)</label><input type="number" id="nPaseB" min="0" max="20" step="0.5" value="5"></div>
-          <div class="slider"><label>Izquierdo (cm)</label><input type="number" id="nPaseL" min="0" max="20" step="0.5" value="5"></div>
-          <div class="slider"><label>Derecho (cm)</label><input type="number" id="nPaseR" min="0" max="20" step="0.5" value="5"></div>
-          <div class="slider"><label>Color</label><input type="color" id="cPase" value="#f6f3ea"></div>
+        <div id="tabMat" class="tab-body hidden">
+          <label class="row"><input type="checkbox" id="chkMat"> <span data-i18n="editor.mat">Mat</span></label>
+          <div class="slider"><label data-i18n="editor.matTop">Top (cm)</label><input type="number" id="nMatT" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label data-i18n="editor.matBottom">Bottom (cm)</label><input type="number" id="nMatB" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label data-i18n="editor.matLeft">Left (cm)</label><input type="number" id="nMatL" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label data-i18n="editor.matRight">Right (cm)</label><input type="number" id="nMatR" min="0" max="20" step="0.5" value="5"></div>
+          <div class="slider"><label data-i18n="editor.color">Color</label><input type="color" id="cMat" value="#f6f3ea"></div>
         </div>
       </div>
     </div>
   </section>
 </div>
-<input type="file" id="fileFoto" accept="image/*" class="oculta">
-<input type="file" id="fileImportar" accept=".json" class="oculta">
+<input type="file" id="filePhoto" accept="image/*" class="hidden">
+<input type="file" id="fileImport" accept=".json" class="hidden">
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
