@@ -36,7 +36,7 @@ export function nuevoCuadro(datos = {}) {
   return {
     id: crypto.randomUUID(),
     foto: {
-      src: null,            // blob URL o data URI (se persiste en IndexedDB)
+      fotoId: null,         // referencia al blob en IndexedDB (store 'fotos')
       // transformaciones (no destructivas)
       zoom: 1,
       offsetX: 0,

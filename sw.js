@@ -13,6 +13,7 @@ const ESTATICOS = [
   './js/render/dibujo.js',
   './js/i18n/i18n.js',
   './js/ui/i18n-ui.js',
+  './js/ui/pared.js',
   './manifest.webmanifest',
 ];
 
